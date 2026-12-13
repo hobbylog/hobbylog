@@ -2823,15 +2823,14 @@ scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:
 #byeol-panel .by-board{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto;border-radius:18px;overflow:hidden;background:#0b1020 center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.45);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #byeol-panel .by-board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #byeol-panel .by-star{position:absolute;width:20%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent}
-#byeol-panel .by-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--by-gold) calc(var(--p)*1%),rgba(255,255,255,.10) 0)}
-#byeol-panel .by-core{position:absolute;inset:7%;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 clamp(16px,4.6vw,24px)/1 "Noto Serif KR","Batang",serif;color:#f0d595;background:#14100c;border:1px solid rgba(229,189,105,.45)}
+#byeol-panel .by-ring{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,rgba(243,212,138,calc(.10 + var(--p)*.004)) 0,transparent 70%)}
 #byeol-panel .by-star.off .by-ring{background:none}
-#byeol-panel .by-star.off .by-core{background:rgba(8,10,18,.9);border-color:rgba(255,255,255,.16);color:rgba(237,242,250,.38)}
-#byeol-panel .by-star.max .by-ring{background:var(--by-gold)}
-#byeol-panel .by-star.max .by-core{background:#2a2112;color:#ffe3a3}
-#byeol-panel .by-star.sel .by-ring{outline:2px solid #8bbdff;outline-offset:2px}
-#byeol-panel .by-lv{position:absolute;left:50%;bottom:-16%;transform:translateX(-50%);padding:1px 7px;border-radius:999px;background:#0d1525;border:1px solid var(--by-gold);color:var(--by-gold);font:800 12px/1.4 system-ui,sans-serif;white-space:nowrap}
-#byeol-panel .by-star.off .by-lv{border-color:#4a5b78;color:#8596b0}
+#byeol-panel .by-core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 clamp(15px,4.2vw,22px)/1 "Noto Serif KR",serif;color:#f3d48a}
+#byeol-panel .by-star.off .by-core{color:rgba(237,242,250,.25)}
+#byeol-panel .by-lv{position:absolute;right:2%;top:2%;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:flex;align-items:center;justify-content:center;font:800 11.5px/1 system-ui,sans-serif;background:#f3d48a;color:#1a1405}
+#byeol-panel .by-star.off .by-lv{display:none}
+#byeol-panel .by-star.sel .by-core{color:#fff}
+#byeol-panel .by-star.sel::after{content:'';position:absolute;inset:16%;border-radius:50%;border:1.5px dashed rgba(156,200,255,.8)}
 #byeol-panel .by-hint{text-align:center;font-size:12px;color:var(--by-mut);margin:8px 0 0}
 #byeol-panel .by-card{background:var(--by-card);border:1px solid var(--by-line);border-radius:16px;padding:16px;margin-bottom:12px}
 #byeol-panel .by-card h3{margin:0 0 10px;font-size:15px;color:var(--by-ink)}
@@ -2954,7 +2953,7 @@ $('by-pick-x').onclick=()=>{$('by-pick').hidden=true};$('by-pick').addEventListe
 function build(){board.style.backgroundImage='url('+dir.bg+')';{const f=face(S.cur);$('by-hicon').src=f||dir.pt;$('by-hicon').style.borderColor=f?'#6fa8ff':'transparent';$('by-hicon').style.objectFit=f?'cover':'contain'}$('by-sub').textContent=S.cur+' · '+dir.name+'('+curC().el+') · 처음 누르면 개방, 그다음부터 +1 · 길게 누르면 −1 · 최대 +11';
  $('by-picon').src=dir.pt;$('by-plabel').textContent='보유 '+dir.el+' 포인트';const op=$('by-own-p');op.value=S.ownP[dir.el]?fmt(S.ownP[dir.el]):'';
  $('by-goal').innerHTML=dir.stars.map(s=>'<option value="'+s.h+'"'+(s.h===goalH()?' selected':'')+'>'+s.k+'('+s.h+') '+s.st+'</option>').join('');
- board.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+dir.lines.map(([a,b])=>{const A=pos(a),B=pos(b);return '<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#f3dc9a" stroke-width=".7" stroke-dasharray="1 2.2" stroke-linecap="round" opacity=".75"/>'}).join('')+'</svg>'+dir.stars.map(s=>'<button type="button" class="by-star" data-h="'+s.h+'" style="left:'+s.x+'%;top:'+s.y+'%"><span class="by-ring"></span><span class="by-core">'+s.h+'</span><span class="by-lv"></span></button>').join('');
+ board.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+dir.lines.map(([a,b])=>{const A=pos(a),B=pos(b);const dx=B.x-A.x,dy=B.y-A.y,dl=Math.hypot(dx,dy)||1,r=8.5,ux=dx/dl*r,uy=dy/dl*r;return '<line x1="'+(A.x+ux)+'" y1="'+(A.y+uy)+'" x2="'+(B.x-ux)+'" y2="'+(B.y-uy)+'" stroke="#f3dc9a" stroke-width=".7" stroke-dasharray="1 2.2" stroke-linecap="round" opacity=".75"/>'}).join('')+'</svg>'+dir.stars.map(s=>'<button type="button" class="by-star" data-h="'+s.h+'" style="left:'+s.x+'%;top:'+s.y+'%"><span class="by-ring"></span><span class="by-core">'+s.h+'</span><span class="by-lv"></span></button>').join('');
  board.querySelectorAll('.by-star').forEach(b=>{const h=b.dataset.h;let t=null,longed=false;
   const start=()=>{longed=false;clearTimeout(t);t=setTimeout(()=>{longed=true;setLv(h,raw(h)-1);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},500)},end=()=>clearTimeout(t);
   b.addEventListener('pointerdown',start);b.addEventListener('pointerup',end);b.addEventListener('pointerleave',end);b.addEventListener('pointercancel',end);
@@ -2973,7 +2972,7 @@ function renderCost(){const goal=h=>h===goalH()?8:7;let used=[0,0],g100=[0,0,0],
  +'<span>지금까지 쓴 양</span><b>'+fmt(used[0])+'</b><b>'+fmt(used[1])+'</b>'
  +'<span>성흔 100 목표까지</span>'+cell(g100[0],op)+cell(g100[1],og)
  +'<span>모두 +11 까지</span>'+cell(g280[0],op)+cell(g280[1],og)+'<span style="grid-column:1/-1;font-size:12.5px;color:'+(g280[2]?'#ffb4b4':'#5fd2a1')+'">'+(g280[2]?'🔒 아직 안 연 별 '+g280[2]+'개 · 개방에 '+fmt(g280[2])+'억 냥 + 식량 '+(g280[2]*5)+'개':'✓ 7개 모두 개방')+'</span>'}
-function render(){let tot=0;const sh=sel();dir.stars.forEach(s=>{const L=lv(s.h),op=opened(s.h);tot+=SE(L);const b=board.querySelector('[data-h="'+s.h+'"]');b.classList.toggle('off',!op);b.classList.toggle('max',L>=MAX);b.classList.toggle('sel',s.h===sh);b.style.setProperty('--p',L/MAX*100);b.querySelector('.by-lv').textContent=!op?'🔒 미개방':L?(L>=MAX?'MAX':'+'+L):'개방';b.setAttribute('aria-label',s.k+'('+s.h+') '+s.st+' '+(!op?'미개방':L?'+'+L:'개방'))});
+function render(){let tot=0;const sh=sel();dir.stars.forEach(s=>{const L=lv(s.h),op=opened(s.h);tot+=SE(L);const b=board.querySelector('[data-h="'+s.h+'"]');b.classList.toggle('off',!op);b.classList.toggle('max',L>=MAX);b.classList.toggle('sel',s.h===sh);b.style.setProperty('--p',L/MAX*100);b.querySelector('.by-lv').textContent=!op?'':L?(L>=MAX?'MAX':'+'+L):'+0';b.setAttribute('aria-label',s.k+'('+s.h+') '+s.st+' '+(!op?'미개방':L?'+'+L:'개방'))});
  $('by-seong').textContent=tot;$('by-fill').style.width=Math.min(100,tot/280*100)+'%';$('by-m100').className=tot>=100?'ok':'';$('by-m280').className=tot>=280?'ok':'';$('by-m100').textContent=(tot>=100?'✓ ':'')+'100 성흔 · 속성값 +5';$('by-m280').textContent=(tot>=280?'✓ ':'')+'280 성흔 · 속성값 +10';
  const s=pos(sh)||dir.stars[0],L=lv(s.h),op=opened(s.h);$('by-sh').textContent=s.h;$('by-sn').textContent=s.k+'('+s.h+') · '+s.st;
  $('by-sd').textContent=!op?'🔒 미개방 · 누르면 개방 (1억 냥 + 식량 5개)':(L?s.st+' +'+fmt(s.per*L)+' · 성흔 '+SE(L):'개방됨')+(L<MAX?' → 다음 +'+(L+1)+': '+dir.el+' '+fmt(P[L])+' · 근원 '+fmt(G[L]):' · 최대 단계');$('by-sl').textContent=!op?'🔒':L?(L>=MAX?'MAX':'+'+L):'개방';

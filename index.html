@@ -2903,13 +2903,13 @@ scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:
 <div class="by-card"><h3>별별 능력치</h3><div class="by-rows" id="by-rows"></div></div>
 <div class="by-card"><h3>포인트</h3><div class="by-cost" id="by-cost"></div>
 <div class="by-own"><label><img id="by-picon" src="" alt=""><span id="by-plabel">보유 水 포인트</span><input id="by-own-p" inputmode="numeric" placeholder="0"></label><label><img src="icons/b32d8c78f5d7.webp" alt="">보유 별의 근원<input id="by-own-g" inputmode="numeric" placeholder="0"></label></div>
-<div class="by-note">별 활성화: 별마다 식량 5개 + 1억 · 2등급 승급: 모든 별 +10 (140 성흔) + 10억<br>추천 목표: 7개 모두 +7, 주요 스탯 별 하나만 +8 → 성흔 100 · <label style="display:inline-flex;gap:4px;align-items:center">+8 할 별 <select id="by-goal" style="background:#0d1525;color:#edf2fa;border:1px solid #2b3850;border-radius:8px;padding:4px 6px;font:inherit;font-size:13px"></select></label></div>
+<div class="by-note">별 개방: 별마다 1억 냥 + 식량 5개 · 2등급 승급: 모든 별 +10 (140 성흔) + 10억<br>추천 목표: 7개 모두 +7, 주요 스탯 별 하나만 +8 → 성흔 100 · <label style="display:inline-flex;gap:4px;align-items:center">+8 할 별 <select id="by-goal" style="background:#0d1525;color:#edf2fa;border:1px solid #2b3850;border-radius:8px;padding:4px 6px;font:inherit;font-size:13px"></select></label></div>
 <button type="button" class="by-reset" id="by-reset">이 캐릭터 별자리 초기화</button></div>
 </div>
 </section>
 <script>
 (function(){
-const KEY='hobby-log-byeol-v1',MAX=11;
+const KEY='hobby-log-byeol-v1',MAX=11,VMAX=MAX+1;
 const P=[1,1,2,4,8,16,32,64,128,256,512],G=[0,1,3,9,23,51,107,219,463,976,1952];
 const SE=L=>L<=0?0:L<=10?2*L:40;
 const g=[18.4,39.3,60.5,81.4],at=(c,r)=>({x:g[c],y:g[r]});
@@ -2928,17 +2928,18 @@ const face=n=>{try{const f=(window.MG_FACE||(typeof MG_FACE!=='undefined'?MG_FAC
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
 const norm=()=>{S.lv=S.lv||{};S.own=S.own||{};S.ownP=S.ownP||{};if(S.own.p!=null&&S.ownP['水']==null){S.ownP['水']=S.own.p;delete S.own.p}if(S.ownP.buk!=null){S.ownP['水']=S.ownP.buk;delete S.ownP.buk}S.sel=S.sel||{};if(typeof S.sel==='string')S.sel={};S.goal=S.goal||{};
  if(!Array.isArray(S.chars)){S.chars=[{n:'다문천왕',el:'水'}];if(S.lv.buk){S.lv['다문천왕']=S.lv.buk}['buk','nam','seo','dong','cheon'].forEach(k=>delete S.lv[k]);S.cur='다문천왕'}
+ if(S.ver!==2){Object.keys(S.lv).forEach(c=>{const o=S.lv[c]||{};Object.keys(o).forEach(h=>{const v=+o[h]||0;o[h]=v>0?Math.min(VMAX,v+1):0})});S.ver=2}
  if(!S.chars.length)S.chars=[{n:'다문천왕',el:'水'}];if(!S.chars.some(c=>c.n===S.cur))S.cur=S.chars[0].n};norm();
 const curC=()=>S.chars.find(c=>c.n===S.cur);let dir=DIRS.find(d=>d.id===EL2DIR[curC().el]);const CK=()=>S.cur;
 const sel=()=>S.sel[CK()]||dir.goal,goalH=()=>S.goal[CK()]||dir.goal;
-const lv=h=>Math.max(0,Math.min(MAX,+((S.lv[CK()]||{})[h])||0));
+const raw=h=>Math.max(0,Math.min(VMAX,+((S.lv[CK()]||{})[h])||0)),lv=h=>Math.max(0,raw(h)-1),opened=h=>raw(h)>=1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const setLv=(h,v)=>{v=Math.max(0,Math.min(MAX,v));(S.lv[CK()]=S.lv[CK()]||{})[h]=v;S.sel[CK()]=h;save();render()};
+const setLv=(h,v)=>{v=Math.max(0,Math.min(VMAX,v));(S.lv[CK()]=S.lv[CK()]||{})[h]=v;S.sel[CK()]=h;save();render()};
 const fmt=n=>Number(n).toLocaleString('ko-KR');
 const sumP=(a,b)=>{let x=0;for(let i=a;i<b;i++)x+=P[i];return x},sumG=(a,b)=>{let x=0;for(let i=a;i<b;i++)x+=G[i];return x};
 const $=id=>document.getElementById(id);
 const board=$('by-board');const pos=h=>dir.stars.find(s=>s.h===h);
-const seongOf=c=>{const d=DIRS.find(x=>x.id===EL2DIR[c.el]);return d.stars.reduce((t,s)=>t+SE(Math.max(0,Math.min(MAX,+((S.lv[c.n]||{})[s.h])||0))),0)};
+const seongOf=c=>{const d=DIRS.find(x=>x.id===EL2DIR[c.el]);return d.stars.reduce((t,s)=>t+SE(Math.max(0,Math.min(MAX,(+((S.lv[c.n]||{})[s.h])||0)-1))),0)};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const chImg=(n,el)=>{if(/^주인공/.test(n)){const d=DIRS.find(x=>x.id===EL2DIR[el]);return d?'<img src="'+esc(d.pt)+'" alt="" style="object-fit:contain;padding:4px">':''}const f=face(n);return f?'<img src="'+esc(f)+'" alt="">':'<span class="ph">'+esc(n.slice(0,1))+'</span>'};
 function renderDirs(){$('by-chars').innerHTML=S.chars.map(c=>'<button type="button" class="by-ch'+(c.n===S.cur?' on':'')+'" data-n="'+esc(c.n)+'">'+chImg(c.n,c.el)+'<span><b>'+esc(c.n)+'</b><small>'+DIRS.find(x=>x.id===EL2DIR[c.el]).name+'('+c.el+') · 성흔 '+seongOf(c)+'</small></span></button>').join('')+'<button type="button" class="by-add" id="by-add">＋ 캐릭터</button>';
@@ -2948,33 +2949,33 @@ function openPick(){const L=CANDS(),groups={};L.forEach(x=>(groups[x[0]]=groups[
  $('by-pick-list').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=b.dataset.n,e=b.dataset.e;if(has(n)){if(S.chars.length>1){S.chars=S.chars.filter(c=>c.n!==n);if(S.cur===n)S.cur=S.chars[0].n}}else{S.chars.push({n,el:e});S.cur=n}dir=DIRS.find(d=>d.id===EL2DIR[curC().el]);save();openPick();build()});
  $('by-pick').hidden=false}
 $('by-pick-x').onclick=()=>{$('by-pick').hidden=true};$('by-pick').addEventListener('click',e=>{if(e.target.id==='by-pick')$('by-pick').hidden=true});
-function build(){board.style.backgroundImage='url('+dir.bg+')';{const f=face(S.cur);$('by-hicon').src=f||dir.pt;$('by-hicon').style.borderColor=f?'#6fa8ff':'transparent';$('by-hicon').style.objectFit=f?'cover':'contain'}$('by-sub').textContent=S.cur+' · '+dir.name+'('+curC().el+') · 누르면 +1, 길게 누르면 −1 · 최대 +11';
+function build(){board.style.backgroundImage='url('+dir.bg+')';{const f=face(S.cur);$('by-hicon').src=f||dir.pt;$('by-hicon').style.borderColor=f?'#6fa8ff':'transparent';$('by-hicon').style.objectFit=f?'cover':'contain'}$('by-sub').textContent=S.cur+' · '+dir.name+'('+curC().el+') · 처음 누르면 개방, 그다음부터 +1 · 길게 누르면 −1 · 최대 +11';
  $('by-picon').src=dir.pt;$('by-plabel').textContent='보유 '+dir.el+' 포인트';const op=$('by-own-p');op.value=S.ownP[dir.el]?fmt(S.ownP[dir.el]):'';
  $('by-goal').innerHTML=dir.stars.map(s=>'<option value="'+s.h+'"'+(s.h===goalH()?' selected':'')+'>'+s.k+'('+s.h+') '+s.st+'</option>').join('');
  board.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+dir.lines.map(([a,b])=>{const A=pos(a),B=pos(b);return '<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="#f3dc9a" stroke-width=".7" stroke-dasharray="1 2.2" stroke-linecap="round" opacity=".75"/>'}).join('')+'</svg>'+dir.stars.map(s=>'<button type="button" class="by-star" data-h="'+s.h+'" style="left:'+s.x+'%;top:'+s.y+'%"><span class="by-ring"></span><span class="by-core">'+s.h+'</span><span class="by-lv"></span></button>').join('');
  board.querySelectorAll('.by-star').forEach(b=>{const h=b.dataset.h;let t=null,longed=false;
-  const start=()=>{longed=false;clearTimeout(t);t=setTimeout(()=>{longed=true;setLv(h,lv(h)-1);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},500)},end=()=>clearTimeout(t);
+  const start=()=>{longed=false;clearTimeout(t);t=setTimeout(()=>{longed=true;setLv(h,raw(h)-1);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}},500)},end=()=>clearTimeout(t);
   b.addEventListener('pointerdown',start);b.addEventListener('pointerup',end);b.addEventListener('pointerleave',end);b.addEventListener('pointercancel',end);
-  b.addEventListener('click',()=>{if(longed){longed=false;return}setLv(h,lv(h)+1)});
-  b.addEventListener('contextmenu',e=>{e.preventDefault();if(!longed)setLv(h,lv(h)-1)});
-  b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='-'){e.preventDefault();setLv(h,lv(h)-1)}else if(e.key==='ArrowUp'||e.key==='+'){e.preventDefault();setLv(h,lv(h)+1)}})});
+  b.addEventListener('click',()=>{if(longed){longed=false;return}setLv(h,raw(h)+1)});
+  b.addEventListener('contextmenu',e=>{e.preventDefault();if(!longed)setLv(h,raw(h)-1)});
+  b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='-'){e.preventDefault();setLv(h,raw(h)-1)}else if(e.key==='ArrowUp'||e.key==='+'){e.preventDefault();setLv(h,raw(h)+1)}})});
  render()}
-$('by-minus').onclick=()=>setLv(sel(),lv(sel())-1);$('by-plus').onclick=()=>setLv(sel(),lv(sel())+1);
+$('by-minus').onclick=()=>setLv(sel(),raw(sel())-1);$('by-plus').onclick=()=>setLv(sel(),raw(sel())+1);
 $('by-goal').onchange=e=>{S.goal[CK()]=e.target.value;save();renderCost()};
 {const el=$('by-own-p');el.addEventListener('input',()=>{S.ownP[dir.el]=+(el.value.replace(/[^0-9]/g,''))||0;save();renderCost()});el.addEventListener('blur',()=>{el.value=S.ownP[dir.el]?fmt(S.ownP[dir.el]):''})}
 {const el=$('by-own-g');el.value=S.own.g?fmt(S.own.g):'';el.addEventListener('input',()=>{S.own.g=+(el.value.replace(/[^0-9]/g,''))||0;save();renderCost()});el.addEventListener('blur',()=>{el.value=S.own.g?fmt(S.own.g):''})}
 $('by-reset').onclick=()=>{try{hlConfirm(S.cur+'의 '+dir.name+' 별 단계를 모두 0으로 되돌릴까요?',()=>{S.lv[CK()]={};save();render()})}catch(e){}};
-function renderCost(){const goal=h=>h===goalH()?8:7;let used=[0,0],g100=[0,0,0],g280=[0,0,0];dir.stars.forEach(s=>{const L=lv(s.h);used[0]+=sumP(0,L);used[1]+=sumG(0,L);const t=goal(s.h);if(L<t){g100[0]+=sumP(L,t);g100[1]+=sumG(L,t);if(!L)g100[2]++}if(L<MAX){g280[0]+=sumP(L,MAX);g280[1]+=sumG(L,MAX);if(!L)g280[2]++}});
+function renderCost(){const goal=h=>h===goalH()?8:7;let used=[0,0],g100=[0,0,0],g280=[0,0,0];dir.stars.forEach(s=>{const L=lv(s.h);used[0]+=sumP(0,L);used[1]+=sumG(0,L);const t=goal(s.h);if(!opened(s.h)){g100[2]++;g280[2]++}if(L<t){g100[0]+=sumP(L,t);g100[1]+=sumG(L,t)}if(L<MAX){g280[0]+=sumP(L,MAX);g280[1]+=sumG(L,MAX)}});
  const op=S.ownP[dir.el]||0,og=S.own.g||0;const cell=(need,own)=>need?'<b class="'+(own>=need?'done':'need')+'">'+fmt(need)+(own?(own>=need?' ✓':' (−'+fmt(need-own)+')'):'')+'</b>':'<b class="done">✓</b>';
  $('by-cost').innerHTML='<span class="hd">구분</span><span class="hd">'+dir.el+' 포인트</span><span class="hd">별의 근원</span>'
  +'<span>지금까지 쓴 양</span><b>'+fmt(used[0])+'</b><b>'+fmt(used[1])+'</b>'
- +'<span>성흔 100 목표까지'+(g100[2]?' <small style="color:#9aa9bf">(+활성화 '+g100[2]+'곳)</small>':'')+'</span>'+cell(g100[0],op)+cell(g100[1],og)
- +'<span>모두 +11 까지'+(g280[2]?' <small style="color:#9aa9bf">(+활성화 '+g280[2]+'곳)</small>':'')+'</span>'+cell(g280[0],op)+cell(g280[1],og)}
-function render(){let tot=0;const sh=sel();dir.stars.forEach(s=>{const L=lv(s.h);tot+=SE(L);const b=board.querySelector('[data-h="'+s.h+'"]');b.classList.toggle('off',!L);b.classList.toggle('max',L>=MAX);b.classList.toggle('sel',s.h===sh);b.style.setProperty('--p',L/MAX*100);b.querySelector('.by-lv').textContent=L?(L>=MAX?'MAX':'+'+L):'미활성';b.setAttribute('aria-label',s.k+'('+s.h+') '+s.st+' '+(L?'+'+L:'미활성'))});
+ +'<span>성흔 100 목표까지</span>'+cell(g100[0],op)+cell(g100[1],og)
+ +'<span>모두 +11 까지</span>'+cell(g280[0],op)+cell(g280[1],og)+'<span style="grid-column:1/-1;font-size:12.5px;color:'+(g280[2]?'#ffb4b4':'#5fd2a1')+'">'+(g280[2]?'🔒 아직 안 연 별 '+g280[2]+'개 · 개방에 '+fmt(g280[2])+'억 냥 + 식량 '+(g280[2]*5)+'개':'✓ 7개 모두 개방')+'</span>'}
+function render(){let tot=0;const sh=sel();dir.stars.forEach(s=>{const L=lv(s.h),op=opened(s.h);tot+=SE(L);const b=board.querySelector('[data-h="'+s.h+'"]');b.classList.toggle('off',!op);b.classList.toggle('max',L>=MAX);b.classList.toggle('sel',s.h===sh);b.style.setProperty('--p',L/MAX*100);b.querySelector('.by-lv').textContent=!op?'🔒 미개방':L?(L>=MAX?'MAX':'+'+L):'개방';b.setAttribute('aria-label',s.k+'('+s.h+') '+s.st+' '+(!op?'미개방':L?'+'+L:'개방'))});
  $('by-seong').textContent=tot;$('by-fill').style.width=Math.min(100,tot/280*100)+'%';$('by-m100').className=tot>=100?'ok':'';$('by-m280').className=tot>=280?'ok':'';$('by-m100').textContent=(tot>=100?'✓ ':'')+'100 성흔 · 속성값 +5';$('by-m280').textContent=(tot>=280?'✓ ':'')+'280 성흔 · 속성값 +10';
- const s=pos(sh)||dir.stars[0],L=lv(s.h);$('by-sh').textContent=s.h;$('by-sn').textContent=s.k+'('+s.h+') · '+s.st;
- $('by-sd').textContent=(L?s.st+' +'+fmt(s.per*L)+' · 성흔 '+SE(L):'아직 활성화 전 (식량 5 + 1억)')+(L<MAX?' → 다음 +'+(L+1)+': '+dir.el+' '+fmt(P[L])+' · 근원 '+fmt(G[L]):' · 최대 단계');$('by-sl').textContent=L?(L>=MAX?'MAX':'+'+L):'0';
- $('by-rows').innerHTML=dir.stars.map(x=>{const l=lv(x.h);return '<div class="by-row'+(x.h===sh?' sel':'')+'" data-h="'+x.h+'"><span class="hz">'+x.h+'</span><span class="nm">'+x.k+' · '+x.st+'</span><span class="lv">'+(l?'+'+l:'-')+'</span><span class="vl">'+(l?'+'+fmt(x.per*l):'0')+'</span></div>'}).join('');
+ const s=pos(sh)||dir.stars[0],L=lv(s.h),op=opened(s.h);$('by-sh').textContent=s.h;$('by-sn').textContent=s.k+'('+s.h+') · '+s.st;
+ $('by-sd').textContent=!op?'🔒 미개방 · 누르면 개방 (1억 냥 + 식량 5개)':(L?s.st+' +'+fmt(s.per*L)+' · 성흔 '+SE(L):'개방됨')+(L<MAX?' → 다음 +'+(L+1)+': '+dir.el+' '+fmt(P[L])+' · 근원 '+fmt(G[L]):' · 최대 단계');$('by-sl').textContent=!op?'🔒':L?(L>=MAX?'MAX':'+'+L):'개방';
+ $('by-rows').innerHTML=dir.stars.map(x=>{const l=lv(x.h);return '<div class="by-row'+(x.h===sh?' sel':'')+'" data-h="'+x.h+'"><span class="hz">'+x.h+'</span><span class="nm">'+x.k+' · '+x.st+'</span><span class="lv">'+(!opened(x.h)?'🔒':l?'+'+l:'개방')+'</span><span class="vl">'+(l?'+'+fmt(x.per*l):'0')+'</span></div>'}).join('');
  $('by-rows').querySelectorAll('.by-row').forEach(r=>r.onclick=()=>{S.sel[CK()]=r.dataset.h;save();render()});renderCost();renderDirs()}
 build();setTimeout(()=>{try{renderDirs();build()}catch(e){}},1500);
 addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue||'{}')||{};norm();dir=DIRS.find(d=>d.id===EL2DIR[curC().el])}catch(_){}build()}});

@@ -2978,7 +2978,7 @@ return c}
 function draw(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.lv=S.lv||{};const a=document.getElementById('jn-hyeong'),b=document.getElementById('jn-beop');if(!a)return;a.replaceChildren(...HY.map(card));b.replaceChildren(...BE.map(card))}
 const sub=document.querySelector('#stars-panel .st-sub');
 sub.addEventListener('click',e=>{const bt=e.target.closest('button[data-st]');if(!bt)return;const w=bt.dataset.st;sub.querySelectorAll('button').forEach(x=>{const on=x===bt;x.classList.toggle('on',on);x.setAttribute('aria-selected',String(on))});document.getElementById('st-byeol').hidden=w!=='byeol';document.getElementById('st-jin').hidden=w!=='jin';try{sessionStorage.setItem('hl-st-sub',w)}catch(e){}if(w==='jin')draw()});
-draw();try{if(sessionStorage.getItem('hl-st-sub')==='jin')sub.querySelector('[data-st=jin]').click()}catch(e){}
+draw();try{if(sessionStorage.getItem('hl-st-sub')==='jin')sub.querySelector('[data-st=jin]').click()}catch(e){}window.addEventListener('load',()=>setTimeout(draw,0));document.getElementById('tab-stars').addEventListener('click',()=>setTimeout(draw,0));
 })();
 </script>
 <script>

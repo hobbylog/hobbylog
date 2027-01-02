@@ -2942,6 +2942,7 @@ function seed(){if(D.seed1)return;const have=new Set(D.food.map(x=>x.n));SEED_F.
 function seed6(){if(D.seed6)return;D.food.forEach(x=>{if(x.n==='쇠고기'&&num(x.p)===1068&&!x.v)x.v='영흥'});D.seed6=1;sv()}
 function seed7(){if(D.seed7)return;if(!D.cmp)D.cmp=['안련','신펑','난창'];const x=D.food.find(y=>y.n==='마파두부');if(x){const vs=vsOf(x);let a=vs.find(y=>y.v==='안련');if(!a){a={v:'안련',p:'',ts:0};vs.unshift(a)}a.p='647';a.ts=Date.now()}D.seed7=1;sv()}
 function seed8(){if(D.seed8)return;const x=D.food.find(y=>y.n==='마파두부');if(x){const vs=vsOf(x);let a=vs.find(y=>y.v==='신펑');if(!a){a={v:'신펑',p:'',ts:0};vs.push(a)}if(!num(a.p)){a.p='647';a.ts=Date.now()}}D.seed8=1;sv()}
+function seed9(){if(D.seed9)return;const x=D.food.find(y=>y.n==='염소구이');if(x){const vs=vsOf(x);let a=vs.find(y=>y.v==='신펑');if(!a){a={v:'신펑',p:'',ts:0};vs.push(a)}if(!num(a.p)){a.p='647';a.ts=Date.now()}}D.seed9=1;sv()}
 function seed5(){if(D.seed5)return;const F=new Set(SEED_F.map(x=>x[0]));D.food.forEach(x=>{if(F.has(x.n))x.fx=1;const m=/^([0-9.]+근)\s*·?\s*(.*)$/.exec(x.e||'');if(m&&!x.w){x.w=m[1];x.e=m[2]}});D.seed5=1;sv()}
 const OPEN=new Set();
 function vsOf(x){if(x.vs&&/각 마을/.test(x.e||'')&&D.cmp)D.cmp.forEach(t=>{if(t&&!(x.nocmp||[]).includes(t)&&!x.vs.find(y=>y.v===t))x.vs.push({v:t,p:'',ts:0})});if(!x.vs){x.vs=[];if(x.v||x.ts)x.vs.push({v:x.v||'',p:x.ts?x.p:'',ts:x.ts||0});(x.e||'').split(/,\s*/).map(t=>t.trim()).filter(t=>t&&!/각 마을|싸전/.test(t)).forEach(t=>{if(!x.vs.find(y=>y.v===t))x.vs.push({v:t,p:'',ts:0})});if(/각 마을/.test(x.e||'')&&D.cmp)D.cmp.forEach(t=>{if(t&&!(x.nocmp||[]).includes(t)&&!x.vs.find(y=>y.v===t))x.vs.push({v:t,p:'',ts:0})})}return x.vs}
@@ -2975,7 +2976,7 @@ P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;i
 function arm(b){if(b.dataset.arm)return true;b.dataset.arm=1;b.textContent='삭제?';b.style.color='#f08a8a';b.style.fontWeight='800';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕';b.style.color='';b.style.fontWeight=''}},2500);return false}
 window.addEventListener('storage',e=>{if(e.key===K){D=ld();D.food=D.food||[];D.memos=D.memos||[];food();memos()}});
 window.hlNotesRender=()=>{D=ld();D.food=D.food||[];D.memos=D.memos||[];food();memos()};
-seed();seed2();seed3();seed4();seed5();seed6();seed7();seed8();food();memos();try{const sb=sessionStorage.getItem('hl-notes-sub');if(sb){const x=P.querySelector('.nt-sb[data-sub="'+sb+'"]');x&&x.click()}}catch(_){}window.addEventListener('load',()=>setTimeout(food,0));
+seed();seed2();seed3();seed4();seed5();seed6();seed7();seed8();seed9();food();memos();try{const sb=sessionStorage.getItem('hl-notes-sub');if(sb){const x=P.querySelector('.nt-sb[data-sub="'+sb+'"]');x&&x.click()}}catch(_){}window.addEventListener('load',()=>setTimeout(food,0));
 })();
 </script>
 </section>

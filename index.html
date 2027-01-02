@@ -2963,9 +2963,9 @@ function render(){
   const th=(k,l,num)=>'<th class="'+(num?'nt-num ':'')+'ys-s'+(SORT.k===k?' on':'')+'" data-s="'+k+'">'+l+'<i>'+(SORT.k===k?(SORT.d==='asc'?'▲':'▼'):'')+'</i></th>';
   B.innerHTML='<div class="ys-kpi"><div><small>총 판매액</small><b>'+eok(tot)+'</b></div><div><small>판매 건수</small><b>'+R.length+'건</b></div><div><small>아이템 종류</small><b>'+items.length+'종</b></div><div><small>하루 평균</small><b>'+eok(tot/days)+'</b></div></div>'
   +'<h4>💡 한눈에</h4><ul class="ys-ins">'+ins.map(x=>'<li>'+x+'</li>').join('')+'</ul>'
-  +'<h4>📊 아이템별 판매액</h4><div class="ys-bars">'+bars+'</div>'
+  +'<h4>🔁 자주 파는 아이템 시세</h4><div class="ys-cs">'+cards+'</div>'+'<h4>📊 아이템별 판매액</h4><div class="ys-bars">'+bars+'</div>'
   +'<h4>📦 판매한 아이템 전체 ('+items.length+'종 · '+f(items.reduce((s,x)=>s+x.q,0))+'개)</h4><div class="nt-scroll"><table class="nt-tbl ys-tbl"><thead><tr>'+th('n','아이템')+th('c','횟수',1)+th('q','수량',1)+th('a','평균 단가',1)+th('t','총액',1)+'</tr></thead><tbody>'+rows.map(x=>'<tr><td><div class="nt-nm">'+icon(x.n)+'<span>'+esc(x.n)+'</span></div></td><td class="nt-num">'+x.c+'회</td><td class="nt-num"><b>'+f(x.q)+'개</b></td><td class="nt-num">'+f(x.avg)+'</td><td class="nt-num"><b>'+eok(x.rev)+'</b></td></tr>').join('')+'</tbody></table></div>'
-  +'<h4>🔁 자주 파는 아이템 시세</h4><div class="ys-cs">'+cards+'</div>'
+  
   +'<h4>📅 주별 판매액</h4><div class="ys-bars">'+wb+'</div>';
 }
 const num=s=>{s=String(s).replace(/냥|\s/g,'');let v=0;const e=/([0-9.,]+)억/.exec(s);if(e){v+=parseFloat(e[1].replace(/,/g,''))*1e8;s=s.slice(e.index+e[0].length)}const m=/([0-9.,]+)만/.exec(s);if(m){v+=parseFloat(m[1].replace(/,/g,''))*1e4;s=s.slice(m.index+m[0].length)}const r=s.replace(/[^0-9]/g,'');if(r)v+=+r;return Math.round(v)};
